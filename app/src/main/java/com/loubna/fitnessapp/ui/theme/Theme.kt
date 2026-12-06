@@ -14,9 +14,9 @@ private val FitnessColorScheme = lightColorScheme(
     onSecondary = Color.White,
     background = FondoPantalla,
     onBackground = GrisOscuro,
-    surface = VerdeClaro,
+    surface = FondoPantalla,
     onSurface = GrisOscuro,
-    surfaceVariant = VerdeClaro,
+    surfaceVariant = TarjetaLavanda,
     onSurfaceVariant = GrisOscuro
 )
 
