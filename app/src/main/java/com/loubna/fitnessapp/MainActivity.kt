@@ -113,7 +113,7 @@ fun FitnessApp() {
             }
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
+        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             when (currentScreen) {
                 AppScreen.PROFILE -> {
                     if (editar) {

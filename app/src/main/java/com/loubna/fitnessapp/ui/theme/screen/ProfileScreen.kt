@@ -1,23 +1,33 @@
 package com.loubna.fitnessapp.ui.theme.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,8 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.loubna.fitnessapp.R
 import com.loubna.fitnessapp.ui.theme.FitnessAppTheme
+import com.loubna.fitnessapp.ui.theme.FondoPantalla
+import com.loubna.fitnessapp.ui.theme.GrisOscuro
+import com.loubna.fitnessapp.ui.theme.NaranjaEnergia
+import com.loubna.fitnessapp.ui.theme.VerdeClaro
+import com.loubna.fitnessapp.ui.theme.VerdeDeporte
 import java.util.Calendar
-import java.util.TimeZone
 
 @Composable
 fun ProfileScreen(
@@ -40,142 +54,242 @@ fun ProfileScreen(
     nivellActivitat: String,
     editar: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(top=16.dp)) {
-        //Caixa de foto, nom i email
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FondoPantalla)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        // Capçalera amb Títol i Botó d'Editar
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Perfil",
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = GrisOscuro
+            )
+            IconButton(onClick = editar) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = "Editar perfil",
+                    tint = VerdeDeporte,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+
+        // Secció Foto de perfil, Nom i Correu
         Column(
-            Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                contentDescription = null,
-                Modifier
-                    .size(120.dp)
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
                     .clip(CircleShape)
-                    .background(Color.Black),
-            )
+                    .background(VerdeDeporte),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Foto de perfil",
+                    modifier = Modifier.size(60.dp),
+                    tint = FondoPantalla
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = nom,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = GrisOscuro
             )
             Text(
                 text = email,
-                fontSize = 16.sp,
-                color = Color.Gray,
+                fontSize = 15.sp,
+                color = GrisOscuro.copy(alpha = 0.7f)
             )
         }
 
-        //Caixa de informacio
+        // Targeta Dades Físiques amb icones
         Card(
-            Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = VerdeClaro)
         ) {
             Row(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column() {
-                    Text(
-                        "Edat",
-                        color = Color.Gray
+                // Edat
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_calendar),
+                        contentDescription = null,
+                        tint = VerdeDeporte,
+                        modifier = Modifier.size(24.dp)
                     )
-                    // Calcular edat de manera precisa segons la data de naixement en mil·lisegons
-                    val edat = calcularEdat(dataNaixement)
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        edat.toString(),
-                        fontWeight = FontWeight.Bold
+                        text = "Edat",
+                        fontSize = 12.sp,
+                        color = GrisOscuro.copy(alpha = 0.7f)
                     )
-                }
-                Column() {
+                    Spacer(Modifier.height(2.dp))
                     Text(
-                        "Genere",
-                        color = Color.Gray
-                    )
-                    Text(
-                        genere,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Column() {
-                    Text(
-                        "Alçada",
-                        color = Color.Gray
-                    )
-                    Text(
-                        "$alçada cm",
-                        fontWeight = FontWeight.Bold
+                        text = calcularEdat(dataNaixement).toString(),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GrisOscuro
                     )
                 }
-                Column() {
-                    Text(
-                        "Pes",
-                        color = Color.Gray
+
+                // Gènere
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_gender),
+                        contentDescription = null,
+                        tint = VerdeDeporte,
+                        modifier = Modifier.size(24.dp)
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        "$pes kg",
-                        fontWeight = FontWeight.Bold
+                        text = "Gènere",
+                        fontSize = 12.sp,
+                        color = GrisOscuro.copy(alpha = 0.7f)
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = genere,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GrisOscuro
+                    )
+                }
+
+                // Alçada
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_height),
+                        contentDescription = null,
+                        tint = VerdeDeporte,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Alçada",
+                        fontSize = 12.sp,
+                        color = GrisOscuro.copy(alpha = 0.7f)
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "$alçada cm",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GrisOscuro
+                    )
+                }
+
+                // Pes
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_pes),
+                        contentDescription = null,
+                        tint = VerdeDeporte,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Pes",
+                        fontSize = 12.sp,
+                        color = GrisOscuro.copy(alpha = 0.7f)
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "$pes kg",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = GrisOscuro
                     )
                 }
             }
         }
 
-        //Caixa d'objectius
+        // Secció Objectius amb icona
         Text(
-            "Objectius",
-            fontSize = 20.sp,
+            text = "Objectius",
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+            color = GrisOscuro
         )
         Card(
-            Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 16.dp
-                ),
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = VerdeClaro)
         ) {
-            Text(objectiu, Modifier.padding(8.dp))
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_objectiu),
+                    contentDescription = null,
+                    tint = NaranjaEnergia,
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = objectiu,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = GrisOscuro
+                )
+            }
         }
 
-        //Caixa de nivell d'activitat
+        // Secció Nivell d'activitat amb icona
         Text(
-            "Nivell d'activitat",
-            fontSize = 20.sp,
+            text = "Nivell d'activitat",
+            fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
-
+            color = GrisOscuro
         )
         Card(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = VerdeClaro)
         ) {
-            Text(nivellActivitat, Modifier.padding(8.dp))
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_activitat),
+                    contentDescription = null,
+                    tint = NaranjaEnergia,
+                    modifier = Modifier.size(26.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = nivellActivitat,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = GrisOscuro
+                )
+            }
         }
-
     }
-
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
-        Image(
-            painter = painterResource(id = android.R.drawable.ic_menu_edit),
-            contentDescription = "Edit",
-            alignment = Alignment.TopEnd,
-            modifier = Modifier
-                .size(64.dp)
-                .clickable { editar() }
-        )
-    }
-
 }
-/*
-* Funcio per calcular l'edat a partir de la data de naixement
-* @param dataNaixement Data de naixement en format Date millis*/
+
 private fun calcularEdat(dataNaixement: String): Int {
     return try {
         val dateParts = dataNaixement.split("/")
@@ -197,7 +311,6 @@ private fun calcularEdat(dataNaixement: String): Int {
         25
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable
