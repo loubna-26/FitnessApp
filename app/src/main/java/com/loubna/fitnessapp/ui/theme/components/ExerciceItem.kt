@@ -93,18 +93,18 @@ fun ExerciceItem(exercice: Exercice, modifier: Modifier = Modifier) {
     }
 }
 
-
-@Preview
+@Preview(showBackground = true)
 @Composable
 fun ExerciseItemPreview() {
     val exercise = Exercice(
         exerciseId = "1",
         name = "Pull-ups",
         gifUrl = "https://lorem.com/400/400",
-        bodyParts = TODO(),
-        equipments = TODO(),
-        targetMuscles = TODO(),
-        instructions = TODO()
+        bodyParts = emptyList(),
+        equipments = emptyList(),
+        targetMuscles = emptyList(),
+        instructions = emptyList()
     )
+
     ExerciceItem(exercise)
 }
