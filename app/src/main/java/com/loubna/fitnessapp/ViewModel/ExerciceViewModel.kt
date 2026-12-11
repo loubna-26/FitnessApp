@@ -1,6 +1,6 @@
 package com.loubna.fitnessapp.ViewModel
 
-
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,7 +14,7 @@ import retrofit2.Response
 
 class ExerciceViewModel : ViewModel() {
 
-    var exercises: List<Exercice> by mutableStateOf<List<Exercice>>(
+    var exercises by mutableStateOf<List<Exercice>>(
         emptyList()
     )
         private set
@@ -45,6 +45,7 @@ class ExerciceViewModel : ViewModel() {
 
     // Demana la pàgina següent
     fun loadMore() {
+        Log.i("ExerciceViewModel", "loadMore")
         if (isLoading || !hasNextPage) return
 
         val cursor = nextCursor ?: return
@@ -76,14 +77,13 @@ class ExerciceViewModel : ViewModel() {
 
                 val body = response.body()
 
-                if (response.isSuccessful && body != null && body.success) {
+                if (response.isSuccessful && body?.success == true) {
 
-                    val data = body.data
-                    exercises = (if (cursor == null) {
-                        data
+                    exercises = if (cursor == null) {
+                        body.data
                     } else {
-                        exercises.plus(data)
-                    }) as List<Exercice>
+                        exercises + body.data
+                    }
 
                     nextCursor = body.meta.nextCursor
 
@@ -118,4 +118,3 @@ class ExerciceViewModel : ViewModel() {
         super.onCleared()
     }
 }
-

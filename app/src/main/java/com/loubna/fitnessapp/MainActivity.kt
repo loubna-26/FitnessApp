@@ -1,7 +1,6 @@
 package com.loubna.fitnessapp
 
 import android.annotation.SuppressLint
-import android.content.ContentValues.TAG
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -30,9 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
+import com.loubna.fitnessapp.ViewModel.ExerciceViewModel
 import com.loubna.fitnessapp.ViewModel.RoutineViewModel
 import com.loubna.fitnessapp.ui.theme.FitnessAppTheme
 import com.loubna.fitnessapp.ui.theme.screen.EditProfileScreen
@@ -41,27 +39,23 @@ import com.loubna.fitnessapp.ui.theme.screen.ExerciceScreen
 import com.loubna.fitnessapp.ui.theme.screen.ProfileScreen
 import com.loubna.fitnessapp.ui.theme.screen.RoutineScreen
 import com.loubna.fitnessapp.ui.theme.screen.WeightTrackingScreen
-
-enum class AppScreen(val title: String, val icon: ImageVector) {
-    PROFILE("Profile", Icons.Default.Person),
-    PES("Pes", Icons.Default.MonitorWeight),
-    EXERCICE("Exercise",Icons.Default.FitnessCenter),
-    RUTINE("Rutine", Icons.Default.EditCalendar)
-}
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private lateinit var auth: FirebaseAuth
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val TAG = "MainActivity"
 
-        auth = Firebase.auth
+        auth = FirebaseAuth.getInstance()
         auth.signInAnonymously()
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
                     Log.d(TAG, "signInAnonymously:success")
-                    val user = auth.currentUser
                 } else {
                     Log.w(TAG, "signInAnonymously:failure", task.exception)
                     Toast.makeText(
@@ -79,93 +73,108 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+enum class Screen(val label: String, val icon: ImageVector) {
+    PROFILE("Perfil", Icons.Default.Person),
+    WEIGHT_TRACKING("Pes", Icons.Default.MonitorWeight),
+    EXERCISE("Exercicis", Icons.Default.FitnessCenter),
+    ROUTINE("Rutina", Icons.Default.EditCalendar)
+}
+
 @SuppressLint("ViewModelConstructorInComposable")
 @Composable
 fun FitnessApp() {
+    var currentScreen by remember { mutableStateOf(Screen.PROFILE) }
+
     var nom: String by remember { mutableStateOf("Laia Soler") }
-    var email: String by remember { mutableStateOf("Laia.Soler@gmail.com") }
-    var dataNaixement: String by remember { mutableStateOf("16/10/1999") }
+    var email: String by remember { mutableStateOf("laia.soler@exemple.com") }
+    var dataNaixement: Long by remember { mutableStateOf(915148800000L) }
     var genere: String by remember { mutableStateOf("Dona") }
-    var alcada: Int by remember { mutableStateOf(160) }
-    var pes: Double by remember { mutableStateOf(55.5) }
+    var alçada: Int by remember { mutableStateOf(170) }
+    var pes: Double by remember { mutableStateOf(60.0) }
+    var pesObjectiu: Double by remember { mutableStateOf(60.0) }
     var objectiu: String by remember { mutableStateOf("Guanyar massa muscular") }
     var nivellActivitat: String by remember { mutableStateOf("Moderat") }
-    var editar: Boolean by remember { mutableStateOf(false) }
+    var editant: Boolean by remember { mutableStateOf(false) }
     var editantRutina: Boolean by remember { mutableStateOf(false) }
 
-    var currentScreen by remember { mutableStateOf(AppScreen.PROFILE) }
+    val routineViewModel: RoutineViewModel = viewModel()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (!(currentScreen == AppScreen.RUTINE && editantRutina)) {
+            if (!(currentScreen == Screen.ROUTINE && editantRutina)) {
                 NavigationBar {
-                    AppScreen.entries.forEach { screen ->
+                    Screen.entries.forEach { screen ->
                         NavigationBarItem(
                             selected = currentScreen == screen,
                             onClick = {
                                 editantRutina = false
                                 currentScreen = screen
                             },
-                            icon = { Icon(screen.icon, contentDescription = screen.title) },
-                            label = { Text(screen.title) }
+                            icon = { Icon(screen.icon, contentDescription = screen.label) },
+                            label = { Text(screen.label) }
                         )
                     }
                 }
             }
         }
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+        Box(modifier = Modifier.padding(innerPadding)) {
             when (currentScreen) {
-                AppScreen.PROFILE -> {
-                    if (editar) {
+                Screen.PROFILE -> {
+                    val dataStr = try {
+                        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.US)
+                        sdf.format(Date(dataNaixement))
+                    } catch (_: Exception) {
+                        "16/10/1999"
+                    }
+
+                    if (editant) {
                         EditProfileScreen(
                             nom = nom,
                             email = email,
-                            dataNaixement = dataNaixement,
+                            dataNaixement = dataStr,
                             genere = genere,
                             pes = pes,
-                            alcada = alcada,
+                            alcada = alçada,
                             objectiu = objectiu,
                             nivellActivitat = nivellActivitat,
                             guardar = { nouNom, nouEmail, novaData, nouGenere, novaAlcada, nouPes, nouObjectiu, nouNivell ->
                                 nom = nouNom
                                 email = nouEmail
-                                dataNaixement = novaData
                                 genere = nouGenere
-                                alcada = novaAlcada
+                                alçada = novaAlcada
                                 pes = nouPes
                                 objectiu = nouObjectiu
                                 nivellActivitat = nouNivell
-                                editar = false
+                                editant = false
                             }
                         )
                     } else {
                         ProfileScreen(
                             nom = nom,
                             email = email,
-                            dataNaixement = dataNaixement,
+                            dataNaixement = dataStr,
                             genere = genere,
-                            alcada = alcada,
+                            alcada = alçada,
                             pes = pes,
                             objectiu = objectiu,
                             nivellActivitat = nivellActivitat,
-                            editar = { editar = true }
+                            editar = { editant = true }
                         )
                     }
                 }
-                AppScreen.PES -> {
+                Screen.WEIGHT_TRACKING -> {
                     WeightTrackingScreen(
                         pesActual = pes,
-                        pesObjectiu = 50.0,
-                        alcada = alcada
+                        pesObjectiu = pesObjectiu,
+                        alcada = alçada
                     )
                 }
-                AppScreen.EXERCICE -> {
+                Screen.EXERCISE -> {
                     ExerciceScreen()
                 }
-                AppScreen.RUTINE -> {
-                    val routineViewModel: RoutineViewModel = viewModel()
+                Screen.ROUTINE -> {
                     if (editantRutina) {
                         EditRoutineScreen(
                             routineViewModel = routineViewModel,
@@ -186,7 +195,7 @@ fun FitnessApp() {
 
 @Preview(showBackground = true)
 @Composable
-fun FitnessAppPreview() {
+fun GreetingPreview() {
     FitnessAppTheme {
         FitnessApp()
     }
