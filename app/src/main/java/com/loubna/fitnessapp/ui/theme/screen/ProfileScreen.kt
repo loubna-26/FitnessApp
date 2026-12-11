@@ -48,7 +48,7 @@ fun ProfileScreen(
     email: String,
     dataNaixement: String,
     genere: String,
-    alçada: Int,
+    alcada: Int,
     pes: Double,
     objectiu: String,
     nivellActivitat: String,
@@ -192,7 +192,7 @@ fun ProfileScreen(
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "$alçada cm",
+                        text = "$alcada cm",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = GrisOscuro
@@ -322,7 +322,7 @@ fun ProfileScreenPreview() {
             dataNaixement = "16/10/1999",
             genere = "Femení",
             pes = 55.5,
-            alçada = 160,
+            alcada = 160,
             objectiu = "Guanyar massa muscular",
             nivellActivitat = "Moderat",
             editar = {}

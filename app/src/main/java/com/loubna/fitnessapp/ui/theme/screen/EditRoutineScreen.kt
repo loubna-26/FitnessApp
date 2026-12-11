@@ -55,6 +55,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.google.firebase.firestore.FirebaseFirestore
 import com.loubna.fitnessapp.ViewModel.ExerciceViewModel
+import com.loubna.fitnessapp.ViewModel.RoutineViewModel
 import com.loubna.fitnessapp.moldels.Exercice
 import com.loubna.fitnessapp.moldels.RoutineExercice
 import com.loubna.fitnessapp.ui.theme.FitnessAppTheme
@@ -66,6 +67,7 @@ import com.loubna.fitnessapp.ui.theme.VerdeDeporte
 @Composable
 fun EditRoutineScreen(
     viewModel: ExerciceViewModel = viewModel(),
+    routineViewModel: RoutineViewModel = viewModel(),
     onBack: () -> Unit = {},
     onRoutineSaved: () -> Unit = {}
 ) {
@@ -83,8 +85,6 @@ fun EditRoutineScreen(
     var repsInput by remember { mutableStateOf("10") }
     var weightInput by remember { mutableStateOf("20.0") }
     var restInput by remember { mutableStateOf("60") }
-
-    var isSaving by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -326,7 +326,7 @@ fun EditRoutineScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // Botó a la part inferior per guardar la rutina a Firebase Firestore
+        // Botó a la part inferior per guardar la rutina
         Button(
             onClick = {
                 if (nomRutina.isBlank()) {
@@ -338,50 +338,34 @@ fun EditRoutineScreen(
                     return@Button
                 }
 
-                isSaving = true
-                val db = FirebaseFirestore.getInstance()
-                val routineId = db.collection("routines").document().id
-                val routineData = hashMapOf(
-                    "id" to routineId,
-                    "name" to nomRutina,
-                    "exercices" to routineExercicesList.map { (_, rEx) ->
-                        hashMapOf(
-                            "exerciceId" to rEx.exerciceId,
-                            "reps" to rEx.reps,
-                            "weight" to rEx.weight,
-                            "rest" to rEx.rest
-                        )
-                    },
-                    "timestamp" to System.currentTimeMillis()
-                )
-
-                db.collection("routines").document(routineId)
-                    .set(routineData)
-                    .addOnSuccessListener {
-                        isSaving = false
+                val exercisesToSave = routineExercicesList.map { it.second }
+                routineViewModel.saveRoutine(
+                    name = nomRutina,
+                    exercices = exercisesToSave,
+                    onSuccess = {
                         Toast.makeText(context, "Rutina guardada correctament!", Toast.LENGTH_SHORT).show()
                         onRoutineSaved()
+                    },
+                    onError = { err ->
+                        Toast.makeText(context, "Error en guardar: $err", Toast.LENGTH_LONG).show()
                     }
-                    .addOnFailureListener { e ->
-                        isSaving = false
-                        Toast.makeText(context, "Error en guardar: ${e.message}", Toast.LENGTH_LONG).show()
-                    }
+                )
             },
-            enabled = !isSaving,
+            enabled = !routineViewModel.isSaving,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             shape = RoundedCornerShape(24.dp),
             colors = ButtonDefaults.buttonColors(containerColor = VerdeDeporte)
         ) {
-            if (isSaving) {
+            if (routineViewModel.isSaving) {
                 CircularProgressIndicator(
                     color = Color.White,
                     modifier = Modifier.size(24.dp)
                 )
             } else {
                 Text(
-                    text = "Guardar la rutina ",
+                    text = "Guardar la rutina",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White

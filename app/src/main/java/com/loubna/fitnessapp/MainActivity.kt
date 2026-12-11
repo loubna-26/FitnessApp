@@ -29,9 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
+import com.loubna.fitnessapp.ViewModel.RoutineViewModel
 import com.loubna.fitnessapp.ui.theme.FitnessAppTheme
 import com.loubna.fitnessapp.ui.theme.screen.EditProfileScreen
 import com.loubna.fitnessapp.ui.theme.screen.EditRoutineScreen
@@ -144,8 +146,8 @@ fun FitnessApp() {
                             email = email,
                             dataNaixement = dataNaixement,
                             genere = genere,
+                            alcada = alcada,
                             pes = pes,
-                            alçada = alcada,
                             objectiu = objectiu,
                             nivellActivitat = nivellActivitat,
                             editar = { editar = true }
@@ -163,13 +165,16 @@ fun FitnessApp() {
                     ExerciceScreen()
                 }
                 AppScreen.RUTINE -> {
+                    val routineViewModel: RoutineViewModel = viewModel()
                     if (editantRutina) {
                         EditRoutineScreen(
+                            routineViewModel = routineViewModel,
                             onBack = { editantRutina = false },
                             onRoutineSaved = { editantRutina = false }
                         )
                     } else {
                         RoutineScreen(
+                            routineViewModel = routineViewModel,
                             onAfegirRutinaClick = { editantRutina = true }
                         )
                     }
